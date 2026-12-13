@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.local
+
+# SQLite database & runtime simulator state
+instance/*.db
+instance/*.db-journal
+instance/*.db-wal
+instance/*.db-shm
+instance/*.json
+instance/.dev_master.key
+instance/backups/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/

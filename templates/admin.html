@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="admin-authenticated" content="{{ 'true' if admin_authenticated else 'false' }}">
+    <meta name="admin-username" content="{{ admin_username or '' }}">
+    <title>TrustMesh — Security Administrator Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version|default('1')) }}">
+    <script src="{{ url_for('static', filename='js/admin.js', v=asset_version|default('1')) }}" defer></script>
+</head>
+<body>
+    <div id="adminSidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside id="adminSidebar" class="sidebar" aria-label="Security Administrator Navigation">
+            <div class="sidebar-brand">
+                <div class="brand-shield" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 3L5 7.6V15.4C5 22.3 9.7 28.4 16 30C22.3 28.4 27 22.3 27 15.4V7.6L16 3Z" stroke="currentColor" stroke-width="2" fill="rgba(34,211,238,0.12)"/>
+                        <text x="16" y="19.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700" font-family="Inter, sans-serif">TM</text>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <span class="brand-name">TrustMesh Admin</span>
+                    <span class="brand-sub">Security Operations Portal</span>
+                </div>
+                <button id="adminSidebarCloseBtn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Administrator Sections">
+                <button class="nav-item active" type="button" data-admin-view="overview">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.3" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.3" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.3" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.3" stroke="currentColor" stroke-width="1.6"/></svg>
+                    <span>A. Security Overview</span>
+                </button>
+
+                <button class="nav-item" type="button" data-admin-view="users">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.2 16.2C5.2 13.4 7.4 12 10 12C12.6 12 14.8 13.4 15.8 16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <span>B. User Management</span>
+                </button>
+
+                <button class="nav-item" type="button" data-admin-view="suspicious">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M10 3.2L17 15.8H3L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8V11.3M10 13.7H10.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>C. Suspicious Monitoring</span>
+                </button>
+
+                <button class="nav-item" type="button" data-admin-view="blocking">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 5.5L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <span>D. Block / Unblock</span>
+                </button>
+
+                <button class="nav-item" type="button" data-admin-view="security-logs">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M4.5 5.5H15.5M4.5 10H15.5M4.5 14.5H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <span>E. Security Activity Logs</span>
+                </button>
+
+                <button class="nav-item" type="button" data-admin-view="audit-logs">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M10 2.5L4 5V9.8C4 13.7 6.6 17.1 10 18.2C13.4 17.1 16 13.7 16 9.8V5L10 2.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 10L9.2 11.7L12.8 8.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>F. Admin Audit Logs</span>
+                </button>
+
+                <div class="nav-divider" aria-hidden="true"></div>
+
+                <a class="nav-item" href="/">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M13 5L7.5 10L13 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Back to User Gateway</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-summary" aria-label="Account Counters">
+                <div class="mini-kpi">
+                    <span>Registered Users</span>
+                    <strong id="adminSideTotalUsers">0</strong>
+                </div>
+                <div class="mini-kpi">
+                    <span>Suspicious</span>
+                    <strong id="adminSideSuspicious" class="text-amber">0</strong>
+                </div>
+                <div class="mini-kpi">
+                    <span>Admin Blocked</span>
+                    <strong id="adminSideBlocked" class="text-red">0</strong>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="sys-row">
+                    <span>Portal Role</span>
+                    <strong id="adminSidebarRole" class="status-text-muted">Locked</strong>
+                </div>
+                <div class="sys-row">
+                    <span>Audit Integrity</span>
+                    <strong id="adminSidebarAuditStatus" class="status-text-muted">—</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="main-column">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="adminSidebarOpenBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+                        <svg viewBox="0 0 20 20" fill="none"><path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </button>
+                    <div>
+                        <h1 id="adminPageTitle">Security Overview</h1>
+                        <p id="adminPageSubtitle" class="topbar-subtitle">Dedicated Role-Based Security Administrator Portal</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div id="adminSessionPill" class="op-pill op-locked">
+                        <span id="adminSessionText">Admin Login Required</span>
+                    </div>
+                    <button id="adminLogoutBtn" class="btn btn-secondary btn-sm hidden" type="button">Sign Out Admin</button>
+                    <button id="adminRefreshBtn" class="btn btn-secondary btn-sm" type="button">
+                        <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M16 10A6 6 0 1 1 14.2 5.7M16 3.5V6.5H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- SEPARATE SECURITY ADMINISTRATOR LOGIN GATE -->
+            <section id="adminAuthGate" class="auth-gate-overlay hidden" aria-labelledby="admin-login-heading" role="dialog" aria-modal="true">
+                <div class="auth-gate-card">
+                    <div class="auth-gate-header">
+                        <span id="adminGateBadge" class="badge badge-amber">Administrator Auth Required</span>
+                        <h2 id="admin-login-heading">Security Administrator Login</h2>
+                        <p id="adminGateHelperText">Sign in with separate authorized Security Administrator credentials. Normal user accounts cannot access this portal.</p>
+                    </div>
+
+                    <div id="adminUnconfiguredNotice" class="auto-issue-banner issue-warn hidden">
+                        <span class="badge badge-amber">Provisioning Required</span>
+                        <p>No administrator account is provisioned yet. Run <code class="mono">python -m backend.admin_cli --username sec_admin</code> with your <code class="mono">TRUSTMESH_PROVISION_KEY</code>.</p>
+                    </div>
+
+                    <form id="adminLoginForm" class="auth-gate-form" autocomplete="off">
+                        <label class="field" for="adminUsernameInput">
+                            <span class="field-label">Administrator Username</span>
+                            <input id="adminUsernameInput" class="text-input" type="text" placeholder="Enter provisioned admin username" required>
+                        </label>
+
+                        <label class="field" for="adminPasswordInput">
+                            <span class="field-label">Administrator Password</span>
+                            <input id="adminPasswordInput" class="text-input mono" type="password" placeholder="Enter administrator password" required>
+                        </label>
+
+                        <button id="adminLoginSubmitBtn" class="btn btn-cta btn-full" type="submit">Sign In as Security Administrator</button>
+                    </form>
+
+                    <div class="auth-gate-telemetry">
+                        <div class="auth-stat">
+                            <span>Failed Attempts</span>
+                            <strong id="adminFailedCount" class="mono">0 / 3</strong>
+                        </div>
+                        <div class="auth-stat">
+                            <span>Gate Status</span>
+                            <strong id="adminLockStateText" class="text-amber">Locked</strong>
+                        </div>
+                    </div>
+
+                    <div id="adminAuthFeedback" class="auth-feedback hidden" aria-live="polite"></div>
+
+                    <div class="auth-portal-switch">
+                        <span>Not an administrator?</span>
+                        <a class="admin-portal-link" href="/">&larr; Return to User Gateway Dashboard</a>
+                    </div>
+                </div>
+            </section>
+
+            <main class="content-area">
+                <!-- SECTION A: SECURITY OVERVIEW -->
+                <section id="admin-view-overview" class="view-panel active" data-admin-panel="overview">
+                    <div class="admin-kpi-grid">
+                        <article class="card admin-kpi-card">
+                            <span class="eyebrow">Total Registered Users</span>
+                            <strong id="ovTotalUsers" class="admin-kpi-num">0</strong>
+                            <small>Verified in operator directory</small>
+                        </article>
+                        <article class="card admin-kpi-card">
+                            <span class="eyebrow">Active Accounts</span>
+                            <strong id="ovActiveUsers" class="admin-kpi-num text-green">0</strong>
+                            <small>Permitted to sign in</small>
+                        </article>
+                        <article class="card admin-kpi-card">
+                            <span class="eyebrow">Temporarily Locked</span>
+                            <strong id="ovTempLockedUsers" class="admin-kpi-num text-amber">0</strong>
+                            <small>60s brute-force cooldown</small>
+                        </article>
+                        <article class="card admin-kpi-card">
+                            <span class="eyebrow">Admin Blocked</span>
+                            <strong id="ovAdminBlockedUsers" class="admin-kpi-num text-red">0</strong>
+                            <small>Requires admin unblock</small>
+                        </article>
+                        <article class="card admin-kpi-card">
+                            <span class="eyebrow">Suspicious Events</span>
+                            <strong id="ovSuspiciousEvents" class="admin-kpi-num text-cyan">0</strong>
+                            <small id="ovSuspiciousUsersNote">0 flagged accounts</small>
+                        </article>
+                    </div>
+
+                    <article class="card table-card" style="margin-top:18px;">
+                        <div class="card-header">
+                            <div>
+                                <span class="eyebrow">Real Security Telemetry</span>
+                                <h2>Recent Suspicious &amp; Restricted Login Activities</h2>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" type="button" data-admin-jump="security-logs">Full Security Logs &rarr;</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Event Type</th>
+                                        <th>Severity</th>
+                                        <th>Target</th>
+                                        <th>Details</th>
+                                        <th>Source IP</th>
+                                        <th>Timestamp</th>
+                                        <th>Integrity</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ovRecentSuspiciousBody">
+                                    <tr><td colspan="7" class="empty-cell">Loading recent suspicious activity...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- SECTION B: USER MANAGEMENT -->
+                <section id="admin-view-users" class="view-panel" data-admin-panel="users">
+                    <div class="card data-filter-bar">
+                        <div class="filter-controls">
+                            <label class="search-field" for="adminUserSearchInput">
+                                <svg class="search-icon" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.3 13.3L16.8 16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                                <input id="adminUserSearchInput" class="text-input" type="search" placeholder="Search by username or account ID (USR-...)...">
+                            </label>
+                            <select id="adminUserStatusFilter" class="select-input" aria-label="Filter accounts by status">
+                                <option value="ALL">All Statuses</option>
+                                <option value="ACTIVE">Active Only</option>
+                                <option value="TEMP_LOCKED">Temporarily Locked (60s)</option>
+                                <option value="ADMIN_BLOCKED">Administratively Blocked</option>
+                            </select>
+                        </div>
+                        <span id="adminUsersCountBadge" class="badge badge-cyan">0 users</span>
+                    </div>
+
+                    <div class="admin-split-grid">
+                        <article class="card table-card">
+                            <div class="card-header">
+                                <div>
+                                    <span class="eyebrow">Registered User Directory</span>
+                                    <h2>User Accounts &amp; Restriction Status</h2>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table admin-users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>User &amp; ID</th>
+                                            <th>Status</th>
+                                            <th>Risk Counters</th>
+                                            <th>Inspect</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersBody">
+                                        <tr><td colspan="4" class="empty-cell">Loading user directory...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <span class="eyebrow">Account Inspection</span>
+                                    <h2 id="inspectUserHeading">Select a User to Inspect</h2>
+                                </div>
+                                <span id="inspectUserStatusBadge" class="badge badge-muted">None</span>
+                            </div>
+                            <div id="adminUserDetailBox" class="form-stack">
+                                <div class="empty-state">Click <strong>Inspect</strong> on any user row to view full account metadata, failed attempts, lockouts, and restriction controls.</div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <article class="card table-card" style="margin-top:18px;">
+                        <div class="card-header">
+                            <div>
+                                <span class="eyebrow">IoT Data-Plane Enforcement</span>
+                                <h2>IoT Device Quarantine (Sensor Nodes)</h2>
+                            </div>
+                            <span id="adminDeviceQuarantineBadge" class="badge badge-cyan">0 sensors</span>
+                        </div>
+                        <p class="card-lead">Quarantine compromised IoT sensor nodes independently of user login blocking. Quarantined sensors are immediately rejected at Stage 01/Challenge Issuance on the IoT gateway.</p>
+
+                        <div class="form-stack" style="margin-bottom:12px;">
+                            <label class="field" for="deviceQuarantineReasonInput">
+                                <span class="field-label">Reason for Sensor Quarantine / Restoration (Required)</span>
+                                <input id="deviceQuarantineReasonInput" class="text-input" type="text" maxlength="300" placeholder="e.g. Repeated spoofed or tampered packets detected on sensor channel">
+                            </label>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Device ID &amp; Name</th>
+                                        <th>Category</th>
+                                        <th>Last Seq #</th>
+                                        <th>Blocked Threats</th>
+                                        <th>Gateway Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminDeviceQuarantineBody">
+                                    <tr><td colspan="6" class="empty-cell">Loading registered IoT sensors...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- SECTION C: SUSPICIOUS ACCOUNT MONITORING -->
+                <section id="admin-view-suspicious" class="view-panel" data-admin-panel="suspicious">
+                    <article class="card table-card">
+                        <div class="card-header">
+                            <div>
+                                <span class="eyebrow">Threat Investigation</span>
+                                <h2>Suspicious Account Monitoring</h2>
+                            </div>
+                            <span id="suspiciousCountBadge" class="badge badge-amber">0 flagged</span>
+                        </div>
+                        <p class="card-lead">Highlights accounts with repeated invalid login attempts (&ge; 3), temporary lockouts, attempts while blocked, or unauthorized admin privilege probing.</p>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Account ID</th>
+                                        <th>Username</th>
+                                        <th>Status</th>
+                                        <th>Failed Logins</th>
+                                        <th>Lockouts</th>
+                                        <th>Suspicious Actions</th>
+                                        <th>Suspicious Indicators</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminSuspiciousBody">
+                                    <tr><td colspan="8" class="empty-cell">No suspicious accounts detected.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- SECTION D: ACCOUNT BLOCKING AND UNBLOCKING -->
+                <section id="admin-view-blocking" class="view-panel" data-admin-panel="blocking">
+                    <div class="admin-split-grid">
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <span class="eyebrow">Administrative Enforcement</span>
+                                    <h2>Block or Unblock User Account</h2>
+                                </div>
+                                <span class="badge badge-red">Independent Control</span>
+                            </div>
+                            <p class="card-lead">Administrative blocking operates independently of the 60-second automatic lockout. Blocked users cannot sign in until explicitly unblocked by an authorized administrator.</p>
+
+                            <div class="form-stack">
+                                <label class="field" for="blockTargetUserSelect">
+                                    <span class="field-label">Select User Account</span>
+                                    <select id="blockTargetUserSelect" class="select-input">
+                                        <option value="">Select a registered user...</option>
+                                    </select>
+                                </label>
+
+                                <div id="blockTargetStatusBox" class="inspect-meta-box">
+                                    <strong>Current Restriction Status</strong>
+                                    <p>Select a user account to view live status, lockout history, and restriction reason.</p>
+                                </div>
+
+                                <label class="field" for="adminActionReasonInput">
+                                    <span class="field-label">Reason for Administrative Action (Required)</span>
+                                    <input id="adminActionReasonInput" class="text-input" type="text" maxlength="300" placeholder="e.g. Repeated brute-force login failures from untrusted IP">
+                                </label>
+
+                                <div class="link-actions-row">
+                                    <button id="openBlockConfirmBtn" class="btn btn-cta" style="background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;" type="button">Block Selected Account</button>
+                                    <button id="openUnblockConfirmBtn" class="btn btn-secondary" type="button">Unblock Selected Account</button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card table-card">
+                            <div class="card-header">
+                                <div>
+                                    <span class="eyebrow">Restricted Users</span>
+                                    <h2>Currently Blocked Accounts</h2>
+                                </div>
+                                <span id="blockedAccountsBadge" class="badge badge-red">0 blocked</span>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Blocked By</th>
+                                            <th>Reason</th>
+                                            <th>Blocked At</th>
+                                            <th>Quick Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminBlockedListBody">
+                                        <tr><td colspan="5" class="empty-cell">No accounts currently administratively blocked.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    </div>
+
+                    <article class="card table-card" style="margin-top:18px;">
+                        <div class="card-header">
+                            <div>
+                                <span class="eyebrow">IoT Data-Plane Enforcement</span>
+                                <h2>IoT Device Quarantine (Sensor Nodes)</h2>
+                            </div>
+                            <span id="adminDeviceQuarantineBadge" class="badge badge-cyan">0 sensors</span>
+                        </div>
+                        <p class="card-lead">Quarantine compromised IoT sensor nodes independently of user login blocking. Quarantined sensors are immediately rejected at Stage 01/Challenge Issuance on the IoT gateway.</p>
+
+                        <div class="form-stack" style="margin-bottom:12px;">
+                            <label class="field" for="deviceQuarantineReasonInput">
+                                <span class="field-label">Reason for Sensor Quarantine / Restoration (Required)</span>
+                                <input id="deviceQuarantineReasonInput" class="text-input" type="text" maxlength="300" placeholder="e.g. Repeated spoofed or tampered packets detected on sensor channel">
+                            </label>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Device ID &amp; Name</th>
+                                        <th>Category</th>
+                                        <th>Last Seq #</th>
+                                        <th>Blocked Threats</th>
+                                        <th>Gateway Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminDeviceQuarantineBody">
+                                    <tr><td colspan="6" class="empty-cell">Loading registered IoT sensors...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- SECTION E: SECURITY ACTIVITY LOGS -->
+                <section id="admin-view-security-logs" class="view-panel" data-admin-panel="security-logs">
+                    <div class="card data-filter-bar">
+                        <div class="filter-controls">
+                            <label class="search-field" for="secLogSearchInput">
+                                <svg class="search-icon" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.3 13.3L16.8 16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                                <input id="secLogSearchInput" class="text-input" type="search" placeholder="Search target, IP, event, or reason...">
+                            </label>
+                            <select id="secLogEventFilter" class="select-input">
+                                <option value="">All Security Events</option>
+                                <option value="OPERATOR_LOGIN_FAILED">Failed User Login</option>
+                                <option value="OPERATOR_LOGIN_LOCKOUT">Temporary Lockout (60s)</option>
+                                <option value="ADMIN_BLOCKED_ACCOUNT">Admin Account Block</option>
+                                <option value="ADMIN_UNBLOCKED_ACCOUNT">Admin Account Unblock</option>
+                                <option value="ADMIN_QUARANTINED_DEVICE">IoT Device Quarantined</option>
+                                <option value="ADMIN_RESTORED_DEVICE">IoT Device Restored</option>
+                                <option value="BLOCKED_ACCOUNT_LOGIN_ATTEMPT">Blocked Login Attempt</option>
+                                <option value="ADMIN_UNAUTHORIZED_ACCESS">Unauthorized Admin Access</option>
+                                <option value="PRIVILEGE_ESCALATION_ATTEMPT">Privilege Escalation Attempt</option>
+                            </select>
+                        </div>
+                        <span id="secLogIntegrityBadge" class="badge badge-green">Integrity Verified</span>
+                    </div>
+
+                    <article class="card table-card">
+                        <div class="card-header">
+                            <div>
+                                <span class="eyebrow">Security Event Stream</span>
+                                <h2>Security Activity Logs</h2>
+                            </div>
+                            <span id="secLogCountBadge" class="badge badge-muted">0 records</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Event Type</th>
+                                        <th>Severity</th>
+                                        <th>Target</th>
+                                        <th>Reason / Summary</th>
+                                        <th>Source IP</th>
+                                        <th>Timestamp</th>
+                                        <th>Log Integrity</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminSecurityLogsBody">
+                                    <tr><td colspan="7" class="empty-cell">Loading security activity logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- SECTION F: ADMINISTRATIVE AUDIT LOGS -->
+                <section id="admin-view-audit-logs" class="view-panel" data-admin-panel="audit-logs">
+                    <div class="card data-filter-bar">
+                        <div class="filter-controls">
+                            <label class="search-field" for="auditLogSearchInput">
+                                <svg class="search-icon" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.3 13.3L16.8 16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                                <input id="auditLogSearchInput" class="text-input" type="search" placeholder="Search admin, target account, action, or reason...">
+                            </label>
+                        </div>
+                        <span id="auditIntegritySummaryBadge" class="badge badge-green">Audit Chain Verified</span>
+                    </div>
+
+                    <article class="card table-card">
+                        <div class="card-header">
+                            <div>
+                                <span class="eyebrow">Accountability &amp; Tamper Detection</span>
+                                <h2>Administrative Audit Logs</h2>
+                            </div>
+                            <span id="auditLogCountBadge" class="badge badge-muted">0 records</span>
+                        </div>
+                        <p class="card-lead">Every administrative action is cryptographically authenticated using a key isolated outside SQLite. Modified records fail verification automatically.</p>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Admin Identity</th>
+                                        <th>Target Account</th>
+                                        <th>Action Performed</th>
+                                        <th>Reason</th>
+                                        <th>Source IP</th>
+                                        <th>Date &amp; Timestamp</th>
+                                        <th>Verification</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminAuditLogsBody">
+                                    <tr><td colspan="7" class="empty-cell">Loading administrative audit logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL FOR BLOCK / UNBLOCK -->
+    <div id="adminConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal-card">
+            <span id="confirmModalBadge" class="badge badge-amber">Confirm Action</span>
+            <h3 id="confirmModalTitle">Confirm Account Action</h3>
+            <p id="confirmModalMessage">Please confirm this administrative action.</p>
+            <div class="inspect-meta-box">
+                <strong>Action Summary</strong>
+                <p id="confirmModalSummary">—</p>
+            </div>
+            <div class="link-actions-row" style="justify-content:flex-end; margin-top:12px;">
+                <button id="confirmModalCancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+                <button id="confirmModalApproveBtn" class="btn btn-cta" type="button">Confirm &amp; Execute</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
